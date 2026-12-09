@@ -36,12 +36,13 @@ getopt(int argc, char * const argv[], const char *optstring)
     if (arg && strcmp(arg, "--") == 0) {
         optind++;
         return -1;
-    } else if (!arg || arg[0] != '-' || !isalnum(arg[1])) {
+    } else if (!arg || arg[0] != '-') {
         return -1;
     } else {
         const char *opt = strchr(optstring, arg[optpos]);
         optopt = arg[optpos];
-        if (!opt) {
+        if (!opt || !isgraph((unsigned char)optopt) ||
+                optopt == '-' || optopt == ':' || optopt == ';') {
             if (opterr && *optstring != ':')
                 fprintf(stderr, "%s: illegal option: %c\n", argv[0], optopt);
             if (!arg[++optpos]) {
