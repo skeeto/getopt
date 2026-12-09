@@ -137,6 +137,69 @@ test5(void)
     TEST("stop", getopt(argc, argv, "ab") == -1);
 }
 
+static void
+test6(void)
+{
+    char *argv[] = {
+        "test6",
+        "-a",
+        "-b",
+        0
+    };
+    int argc = ARGC(argv);
+
+    optind = 0;
+    argv[2] = "-?";
+    TEST("a", getopt(argc, argv, "ab:") == 'a');
+    TEST("unknown option", getopt(argc, argv, "ab:") == '?');
+
+    optind = 0;
+    argv[2] = "-:";
+    TEST("a", getopt(argc, argv, "ab:") == 'a');
+    TEST("unknown option", getopt(argc, argv, "ab:") == '?');
+
+    optind = 0;
+    argv[2] = "-;";
+    TEST("a", getopt(argc, argv, "ab:") == 'a');
+    TEST("unknown option", getopt(argc, argv, "ab:") == '?');
+
+    optind = 0;
+    argv[2] = "--";
+    TEST("a", getopt(argc, argv, "ab:") == 'a');
+    TEST("finish", getopt(argc, argv, "ab:") == -1);
+}
+
+static void
+test7(void)
+{
+    char *argv[] = {
+        "test7",
+        "-ab",
+        0
+    };
+    int argc = ARGC(argv);
+
+    optind = 0;
+    argv[1] = "-a?";
+    TEST("a", getopt(argc, argv, "ab:") == 'a');
+    TEST("unknown option", getopt(argc, argv, "ab:") == '?');
+
+    optind = 0;
+    argv[1] = "-a:";
+    TEST("a", getopt(argc, argv, "ab:") == 'a');
+    TEST("unknown option", getopt(argc, argv, "ab:") == '?');
+
+    optind = 0;
+    argv[1] = "-a;";
+    TEST("a", getopt(argc, argv, "ab:") == 'a');
+    TEST("unknown option", getopt(argc, argv, "ab:") == '?');
+
+    optind = 0;
+    argv[1] = "-a-";
+    TEST("a", getopt(argc, argv, "ab:") == 'a');
+    TEST("unknown option", getopt(argc, argv, "ab:") == '?');
+}
+
 int
 main(void)
 {
@@ -147,6 +210,8 @@ main(void)
     test3();
     test4();
     test5();
+    test6();
+    test7();
     printf("%d fail, %d pass\n", count_fail, count_pass);
     return count_fail != 0;
 }
